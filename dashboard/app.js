@@ -191,19 +191,17 @@ function renderCard(room) {
     const off = room.status === 'offline', alert = room.temp > TEMP_ALERT || room.hum > HUM_ALERT;
     const tHi = room.temp > TEMP_ALERT, hHi = room.hum > HUM_ALERT;
     let cls = 'glass-card'; if (off) cls += ' card-offline'; else if (alert) cls += ' card-alert';
-    return `<div class="${cls} p-5 fade-in cursor-pointer" onclick="showRoom(${room.id})" id="room-card-${room.id}">
-    <div class="flex items-center justify-between mb-4">
-      <div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-lg bg-slate-700/60 flex items-center justify-center"><i data-lucide="cpu" class="w-4 h-4 text-slate-300"></i></div>
-        <div><h3 class="text-sm font-semibold text-white">${room.name}</h3><p class="text-[10px] text-slate-500">ESP32 Node ${String(room.id).padStart(2, '0')}</p></div></div>
-      <div class="flex items-center gap-1.5"><span class="status-dot ${off ? 'status-offline' : 'status-online'}"></span><span class="text-[10px] font-medium ${off ? 'text-red-400' : 'text-emerald-400'}">${off ? 'Offline' : 'Online'}</span></div>
+    return `<div class="${cls} fade-in cursor-pointer" onclick="showRoom(${room.id})" id="room-card-${room.id}" style="padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
+    <div class="flex items-center justify-between" style="margin-bottom:4px;">
+      <div class="flex items-center gap-1.5"><div class="w-6 h-6 rounded-md bg-slate-700/60 flex items-center justify-center"><i data-lucide="cpu" class="w-3 h-3 text-slate-300"></i></div>
+        <div><h3 style="font-size:11px;" class="font-semibold text-white">${room.name}</h3><p style="font-size:8px;" class="text-slate-500">Node ${String(room.id).padStart(2, '0')}</p></div></div>
+      <div class="flex items-center gap-1"><span class="status-dot ${off ? 'status-offline' : 'status-online'}"></span><span style="font-size:8px;" class="font-medium ${off ? 'text-red-400' : 'text-emerald-400'}">${off ? 'OFF' : 'ON'}</span></div>
     </div>
-    <div class="grid grid-cols-2 gap-3 mb-4">
-      <div class="rounded-xl bg-slate-800/50 px-3 py-2.5"><div class="flex items-center gap-1.5 mb-1"><i data-lucide="thermometer" class="w-3.5 h-3.5 ${tHi ? 'text-red-400' : 'text-cyan-400'}"></i><span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Temp</span>${tHi ? '<i data-lucide="arrow-up" class="w-3 h-3 text-red-400 ml-auto"></i>' : ''}</div><p class="text-xl font-bold ${tHi ? 'text-red-400' : 'value-temp'}">${off ? '—' : room.temp.toFixed(1)}°C</p></div>
-      <div class="rounded-xl bg-slate-800/50 px-3 py-2.5"><div class="flex items-center gap-1.5 mb-1"><i data-lucide="droplets" class="w-3.5 h-3.5 ${hHi ? 'text-amber-400' : 'text-violet-400'}"></i><span class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Humidity</span>${hHi ? '<i data-lucide="arrow-up" class="w-3 h-3 text-amber-400 ml-auto"></i>' : ''}</div><p class="text-xl font-bold ${hHi ? 'text-amber-400' : 'value-hum'}">${off ? '—' : room.hum.toFixed(1)}%</p></div>
+    <div class="grid grid-cols-2 gap-1.5" style="margin-bottom:4px;">
+      <div class="rounded-lg bg-slate-800/50" style="padding:4px 6px;"><div class="flex items-center gap-1" style="margin-bottom:1px;"><i data-lucide="thermometer" class="w-3 h-3 ${tHi ? 'text-red-400' : 'text-cyan-400'}"></i><span style="font-size:8px;" class="uppercase tracking-wider text-slate-500 font-semibold">Temp</span>${tHi ? '<i data-lucide="arrow-up" class="w-2.5 h-2.5 text-red-400 ml-auto"></i>' : ''}</div><p style="font-size:14px;" class="font-bold ${tHi ? 'text-red-400' : 'value-temp'}">${off ? '—' : room.temp.toFixed(1)}°C</p></div>
+      <div class="rounded-lg bg-slate-800/50" style="padding:4px 6px;"><div class="flex items-center gap-1" style="margin-bottom:1px;"><i data-lucide="droplets" class="w-3 h-3 ${hHi ? 'text-amber-400' : 'text-violet-400'}"></i><span style="font-size:8px;" class="uppercase tracking-wider text-slate-500 font-semibold">Hum</span>${hHi ? '<i data-lucide="arrow-up" class="w-2.5 h-2.5 text-amber-400 ml-auto"></i>' : ''}</div><p style="font-size:14px;" class="font-bold ${hHi ? 'text-amber-400' : 'value-hum'}">${off ? '—' : room.hum.toFixed(1)}%</p></div>
     </div>
-    <div class="mb-3 rounded-xl bg-slate-800/30 p-2"><p class="text-[9px] uppercase tracking-wider text-slate-600 font-semibold mb-1 px-1">Temp Trend</p>${sparkline(room.tempHistory, tHi ? '#f87171' : '#38bdf8')}</div>
-    <div class="mb-3 rounded-xl bg-slate-800/30 p-2"><p class="text-[9px] uppercase tracking-wider text-slate-600 font-semibold mb-1 px-1">Humidity Trend</p>${sparkline(room.humHistory, hHi ? '#fbbf24' : '#a78bfa')}</div>
-    <div class="flex items-center justify-between text-[10px] text-slate-500 pt-1"><div class="flex items-center gap-1"><i data-lucide="radio" class="w-3 h-3"></i><span>MQTT</span></div><div class="flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i><span>${timeSince(room.lastUpdate)}</span></div>${alert ? '<span class="text-red-400 font-semibold flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3"></i>ALERT</span>' : ''}</div>
+    <div class="flex items-center justify-between text-slate-500" style="font-size:8px;"><div class="flex items-center gap-1"><i data-lucide="radio" style="width:10px;height:10px;"></i><span>MQTT</span></div><div class="flex items-center gap-1"><i data-lucide="clock" style="width:10px;height:10px;"></i><span>${timeSince(room.lastUpdate)}</span></div>${alert ? '<span class="text-red-400 font-semibold flex items-center gap-1"><i data-lucide="alert-triangle" style="width:10px;height:10px;"></i>ALERT</span>' : ''}</div>
   </div>`;
 }
 
@@ -321,7 +319,7 @@ function render() {
         app.innerHTML = renderRoomDetail(currentRoomId);
     } else {
         app.innerHTML = '';
-        document.getElementById('home-view').style.display = '';
+        document.getElementById('home-view').style.display = 'flex';
         document.getElementById('room-grid').innerHTML = rooms.map(renderCard).join('');
         updateOverview();
     }
